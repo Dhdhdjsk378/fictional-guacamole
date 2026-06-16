@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prompt Video Studio</title>
+  <meta name="description" content="Generate realistic AI videos or browser-rendered animated videos from a prompt in 9:16 or 16:9 up to five minutes." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow">Prompt → realistic video</p>
+        <h1>Create videos from a prompt.</h1>
+        <p class="subhead">Choose 9:16 or 16:9, set the length up to five minutes, and use a connected AI provider for realistic video. Browser animation mode remains available as a no-key fallback.</p>
+        <div class="badges" aria-label="Features">
+          <span>Real AI provider mode</span>
+          <span>9:16 or 16:9</span>
+          <span>Up to 5 minutes</span>
+          <span>MP4 download support</span>
+        </div>
+      </div>
+      <div class="hero__card">
+        <div class="orb orb--one"></div>
+        <div class="orb orb--two"></div>
+        <p>Connected backend</p>
+        <strong>Realistic AI video</strong>
+        <small id="aiProviderPill">Checking provider...</small>
+      </div>
+    </section>
+
+    <section class="studio" aria-label="Video generator studio">
+      <form class="panel controls" id="generatorForm">
+        <div class="field">
+          <label for="prompt">Video prompt</label>
+          <textarea id="prompt" maxlength="1200" required placeholder="Example: A cinematic realistic video of a young creator holding an iPhone under a dark desert sky, opening an astronomy app to find the Milky Way, premium lighting, natural camera motion, no text overlays."></textarea>
+          <div class="counter"><span id="promptCount">0</span>/1200</div>
+        </div>
+
+        <div class="field">
+          <label for="generationMode">Generation mode</label>
+          <select id="generationMode">
+            <option value="real">Realistic AI video provider</option>
+            <option value="browser">Browser animated fallback</option>
+          </select>
+          <small id="realProviderNotice">Checking backend...</small>
+        </div>
+
+        <div class="field apiKeyField hidden" id="apiKeyField">
+          <label for="apiKey">Private website API key</label>
+          <input id="apiKey" type="password" autocomplete="off" placeholder="Paste your Terminal-generated VIDEO_API_KEY" />
+          <small>This protects your own website endpoint. Your Runway or Replicate key stays safely in the server .env file.</small>
+        </div>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="aspect">Aspect ratio</label>
+            <select id="aspect">
+              <option value="9:16">9:16 vertical</option>
+              <option value="16:9">16:9 landscape</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="duration">Length</label>
+            <div class="durationRow">
+              <input id="duration" type="range" min="5" max="300" value="30" step="1" />
+              <input id="durationNumber" type="number" min="5" max="300" value="30" step="1" aria-label="Video length in seconds" />
+            </div>
+            <small>Maximum: 300 seconds / 5 minutes. Real AI providers may generate this as multiple shorter clips.</small>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="field">
+            <label for="style">Visual style</label>
+            <select id="style">
+              <option value="auto">Auto from prompt</option>
+              <option value="space">Space cinematic</option>
+              <option value="cyber">Cyber neon</option>
+              <option value="nature">Nature travel</option>
+              <option value="ocean">Ocean cinematic</option>
+              <option value="city">City commercial</option>
+              <option value="minimal">Clean minimal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fps">Frame rate</label>
+            <select id="fps">
+              <option value="24">24 FPS</option>
+              <option value="30" selected>30 FPS</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <label class="toggle">
+            <input id="music" type="checkbox" checked />
+            <span>Browser fallback audio</span>
+          </label>
+          <label class="toggle">
+            <input id="captions" type="checkbox" checked />
+            <span>Browser fallback captions</span>
+          </label>
+        </div>
+
+        <div class="buttonRow">
+          <button class="primary" type="submit" id="generateBtn">Generate video</button>
+          <button class="secondary" type="button" id="stopBtn" disabled>Stop</button>
+        </div>
+
+        <div class="statusBox" aria-live="polite">
+          <div class="statusTop">
+            <span id="statusText">Ready</span>
+            <span id="progressText">0%</span>
+          </div>
+          <progress id="progress" value="0" max="100"></progress>
+        </div>
+
+        <a class="download hidden" id="downloadLink" download="prompt-video.mp4">Download finished video</a>
+      </form>
+
+      <section class="panel previewPanel">
+        <div class="previewHeader">
+          <div>
+            <h2>Preview / output</h2>
+            <p id="renderSize">720 × 1280</p>
+          </div>
+          <span class="pill" id="themePill">Auto</span>
+        </div>
+
+        <div class="resultVideoWrap hidden" id="resultVideoWrap">
+          <video id="resultVideo" controls playsinline></video>
+        </div>
+
+        <div class="canvasWrap" id="canvasWrap">
+          <canvas id="videoCanvas" width="720" height="1280"></canvas>
+        </div>
+        <div class="clipList" id="clipList"></div>
+        <div class="timeline" id="timeline"></div>
+      </section>
+    </section>
+
+    <section class="notes panel">
+      <h2>How the realistic mode works</h2>
+      <p>Realistic video requires a connected backend AI provider such as Runway or Replicate. Add the provider key to your server-side <code>.env</code> file, restart the Node server, and the site will call the provider from the backend instead of exposing the provider key in the browser.</p>
+      <p>The built-in browser renderer still creates a real downloadable animated video with Canvas + MediaRecorder. It is kept as a fallback for free/static hosting, but the realistic mode is the one that generates AI footage.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

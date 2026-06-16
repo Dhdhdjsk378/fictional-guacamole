@@ -1,0 +1,14 @@
+{
+  "name": "prompt-video-studio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Prompt-to-video website with realistic AI provider mode, browser fallback rendering, API-key protection, and optional ffmpeg stitching.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "generate:key": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
